@@ -25,6 +25,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Camera|Control")
 	void SetInputEnabled(bool bInEnabled);
 
+	UFUNCTION()
+	void SetDragPanActive(bool bActive);
+
 	UFUNCTION(BlueprintCallable, Category = "Camera|Control")
 	void Zoom(float AxisValue);
 
@@ -139,9 +142,13 @@ private:
 	FVector GetStableFocusPoint();
 	void ApplyZoom(float DesiredArmLength, const FVector& FocusPoint);
 	void ApplyTerrainClamp();
+	bool UpdateDragPan();
 
 	FVector LastValidHitLocation = FVector::ZeroVector;
 	bool bHasCachedFocus = false;
+
+	bool bIsDragPanning = false;
+	FVector DragAnchorWorld = FVector::ZeroVector;
 
 	float TargetArmLength = 400.0f;
 	FRotator TargetRelativeRotation = FRotator(-60.0f, 0.0f, 0.0f);

@@ -14,6 +14,16 @@
 void ASimulationCameraController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
+
+	bShowMouseCursor = true;
+	bEnableClickEvents = true;
+	bEnableMouseOverEvents = true;
+
+	FInputModeGameAndUI InputMode;
+	InputMode.SetHideCursorDuringCapture(false);
+	InputMode.SetLockMouseToViewportBehavior(EMouseLockMode::DoNotLock);
+	SetInputMode(InputMode);
+
 	SetupCameraInput();
 }
 

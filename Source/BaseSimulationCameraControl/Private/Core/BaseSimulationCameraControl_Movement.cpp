@@ -63,8 +63,76 @@ void ABaseSimulationCameraControl::Orbit(FVector2D AxisValue)
 		*TargetRelativeRotation.ToCompactString(), TargetArmLength);
 }
 
+void ABaseSimulationCameraControl::SetDragPanActive(bool bActive)
+{
+	if (!bActive)
+	{
+		bIsDragPanning = false;
+		return;
+	}
+
+	// Boolean actions broadcast on every trigger while held; only the initial
+	// press may capture the anchor, otherwise the anchor would follow the
+	// cursor and no panning delta would ever accumulate.
+	if (bIsDragPanning)
+	{
+		return;
+	}
+
+	FVector CursorWorld;
+	if (GetCursorWorldPoint(CursorWorld))
+	{
+		DragAnchorWorld = CursorWorld;
+		bIsDragPanning = true;
+		return;
+	}
+
+	bIsDragPanning = false;
+	UE_LOG(LogSimulationCameraControl, Verbose,
+		TEXT("DragPan: cursor world point unavailable; drag not started."));
+}
+
+bool ABaseSimulationCameraControl::UpdateDragPan()
+{
+	if (!bIsDragPanning)
+	{
+		return false;
+	}
+
+	FVector CursorWorld;
+	if (!GetCursorWorldPoint(CursorWorld))
+	{
+		return true;
+	}
+
+	FVector Delta = DragAnchorWorld - CursorWorld;
+	Delta.Z = 0.0f;
+	if (Delta.IsNearlyZero())
+	{
+		return true;
+	}
+
+	const FVector NewLocation = GetActorLocation() + Delta;
+	if (!IsVectorFinite(NewLocation))
+	{
+		UE_LOG(LogSimulationCameraControl, Warning, TEXT("DragPan aborted: non-finite location."));
+		return true;
+	}
+
+	SetActorLocation(NewLocation);
+	TargetActorLocation = NewLocation;
+	LastValidHitLocation = DragAnchorWorld;
+	bHasCachedFocus = true;
+	return true;
+}
+
 void ABaseSimulationCameraControl::Pan(FVector2D AxisValue)
 {
+	if (bIsDragPanning)
+	{
+		return;
+	}
+
 	const FVector CurrentLocation = GetActorLocation();
 	UE_LOG(LogSimulationCameraControl, Verbose, TEXT("Pan: Axis=(%.3f, %.3f) Loc=%s Input=%s"),
 		AxisValue.X, AxisValue.Y, *CurrentLocation.ToCompactString(), bInputEnabled ? TEXT("true") : TEXT("false"));

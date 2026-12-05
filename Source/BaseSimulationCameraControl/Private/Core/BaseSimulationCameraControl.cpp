@@ -81,7 +81,7 @@ void ABaseSimulationCameraControl::BeginPlay()
 		}
 		if (UCameraDragPanComponent* DragComp = Cast<UCameraDragPanComponent>(Comp))
 		{
-			DragComp->OnDragPanInput.AddDynamic(this, &ABaseSimulationCameraControl::Pan);
+			DragComp->OnDragModifierInput.AddDynamic(this, &ABaseSimulationCameraControl::SetDragPanActive);
 		}
 	}
 
@@ -98,6 +98,8 @@ void ABaseSimulationCameraControl::Tick(float DeltaTime)
 	Super::Tick(DeltaTime);
 
 	if (DeltaTime <= 0.0f || !SpringArm) return;
+
+	UpdateDragPan();
 
 	if (bSmoothZoom)
 	{
