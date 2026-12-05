@@ -49,16 +49,6 @@ public class BaseSimulationCameraControl : ModuleRules
 			}
 			);
 
-		// Editor-only dependencies for the UCameraInputBindingsFactory
-		// (lets the editor create new UCameraInputBindings assets via the
-		// right-click menu in the Content Browser). Guarded so runtime
-		// packaged builds don't pull in UnrealEd.
-		if (Target.bBuildEditor)
-		{
-			PrivateDependencyModuleNames.AddRange(new string[] { "UnrealEd", "AssetTools" });
-		}
-
-
 		DynamicallyLoadedModuleNames.AddRange(
 			new string[]
 			{

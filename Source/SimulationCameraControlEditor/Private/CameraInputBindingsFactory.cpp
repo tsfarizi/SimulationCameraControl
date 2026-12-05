@@ -1,9 +1,6 @@
 // Copyright Teuku. All Rights Reserved.
 
 #include "CameraInputBindingsFactory.h"
-
-#if WITH_EDITOR
-
 #include "CameraInputBindings.h"
 
 UCameraInputBindingsFactory::UCameraInputBindingsFactory()
@@ -27,5 +24,3 @@ UObject* UCameraInputBindingsFactory::FactoryCreateNew(UClass* InClass, UObject*
 	}
 	return NewAsset;
 }
-
-#endif // WITH_EDITOR

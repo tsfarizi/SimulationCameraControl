@@ -3,14 +3,9 @@
 #pragma once
 
 #include "CoreMinimal.h"
-
-#if WITH_EDITOR
 #include "Factories/Factory.h"
-#endif
 
 #include "CameraInputBindingsFactory.generated.h"
-
-#if WITH_EDITOR
 
 /**
  * UCameraInputBindingsFactory
@@ -32,6 +27,3 @@ public:
 
 	virtual UObject* FactoryCreateNew(UClass* InClass, UObject* InParent, FName InName, EObjectFlags Flags, UObject* Context, FFeedbackContext* Warn) override;
 };
-
-#endif // WITH_EDITOR
-
