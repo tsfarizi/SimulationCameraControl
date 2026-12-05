@@ -101,6 +101,15 @@ void ASimulationCameraController::SetupCameraInput()
 
 	UE_LOG(LogSimulationCameraControl, Verbose, TEXT("SetupCameraInput: registered IMC with %d mappings."),
 		ActiveContext->GetMappings().Num());
+
+	// SetupPlayerInputComponent can run before OnPossess completes, so the
+	// pawn's input component may already exist while ActiveContext is still
+	// unset. Bind here once the context is available; the bind function
+	// guards against binding the same context twice.
+	if (UEnhancedInputComponent* EIC = CurrentPawn->FindComponentByClass<UEnhancedInputComponent>())
+	{
+		BindActionsToEnhancedInput(EIC);
+	}
 }
 
 void ASimulationCameraController::ClearCameraInput()
@@ -135,6 +144,21 @@ void ASimulationCameraController::BindActionsToEnhancedInput(UEnhancedInputCompo
 	{
 		UE_LOG(LogSimulationCameraControl, Warning, TEXT("BindActionsToEnhancedInput: no possessed pawn."));
 		return;
+	}
+
+	const TArray<FEnhancedActionKeyMapping>& ContextMappings = ActiveContext->GetMappings();
+	if (ContextMappings.Num() > 0 && ContextMappings[0].Action)
+	{
+		const UInputAction* ProbeAction = ContextMappings[0].Action.Get();
+		for (const TUniquePtr<FEnhancedInputActionEventBinding>& Binding : EIC->GetActionEventBindings())
+		{
+			if (Binding.IsValid() && Binding->GetAction() == ProbeAction)
+			{
+				UE_LOG(LogSimulationCameraControl, Verbose,
+					TEXT("BindActionsToEnhancedInput: already bound for active context."));
+				return;
+			}
+		}
 	}
 
 	TArray<UCameraInputComponent*> InputComps;
