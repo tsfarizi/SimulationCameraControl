@@ -39,7 +39,6 @@ namespace CameraInputDefaults
 			FCameraInputKeySpec{ EKeys::S, FName(TEXT("Y")), true  },
 			FCameraInputKeySpec{ EKeys::D, FName(TEXT("X")), false },
 			FCameraInputKeySpec{ EKeys::A, FName(TEXT("X")), true  },
-			FCameraInputKeySpec{ EKeys::Mouse2D, FName(TEXT("X")), false },
 		});
 
 		Make(FName(TEXT("IA_Pan_Modifier")), EInputActionValueType::Boolean, {

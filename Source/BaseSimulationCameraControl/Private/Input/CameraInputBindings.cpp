@@ -157,11 +157,10 @@ void UCameraInputBindings::PopulateDefaultActions()
 		{ { EKeys::RightMouseButton, FName(TEXT("X")), false } }
 	});
 
-	// IA_Pan: WASD as 2D axis + middle-mouse 2D.
+	// IA_Pan: keyboard-only 2D axis.
 	// W -> Y+, S -> Y-, D -> X+, A -> X- (each routed via SwizzleAxis + Negate as needed).
-	// Mouse2D uses Axis "X" so raw (DeltaX, DeltaY) passes through without a swizzle,
-	// allowing full 2D mouse-drag panning (both axes preserved).
-	// Pawn's HandlePanAction also accepts the modifier-held-down case for mouse movement.
+	// Mouse-drag panning is owned by the cursor-anchored drag path, not by this axis,
+	// so orbiting with the remainder of the mouse bindings cannot translate the pawn.
 	Actions.Add({
 		FName(TEXT("IA_Pan")),
 		EInputActionValueType::Axis2D,
@@ -170,7 +169,6 @@ void UCameraInputBindings::PopulateDefaultActions()
 			{ EKeys::S, FName(TEXT("Y")),  true  },
 			{ EKeys::D, FName(TEXT("X")),  false },
 			{ EKeys::A, FName(TEXT("X")),  true  },
-			{ EKeys::Mouse2D, FName(TEXT("X")), false },
 		}
 	});
 
