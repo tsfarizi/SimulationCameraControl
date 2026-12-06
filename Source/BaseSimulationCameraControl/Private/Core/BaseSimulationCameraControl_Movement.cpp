@@ -71,6 +71,14 @@ void ABaseSimulationCameraControl::SetDragPanActive(bool bActive)
 		return;
 	}
 
+	// Shared input gate: grid selection marks the pawn while a left-drag box
+	// selection is active, so the same drag does not also pan the camera.
+	if (ActorHasTag(FName(TEXT("BlockCameraDragPan"))))
+	{
+		bIsDragPanning = false;
+		return;
+	}
+
 	// Boolean actions broadcast on every trigger while held; only the initial
 	// press may capture the anchor, otherwise the anchor would follow the
 	// cursor and no panning delta would ever accumulate.
@@ -94,6 +102,12 @@ void ABaseSimulationCameraControl::SetDragPanActive(bool bActive)
 
 bool ABaseSimulationCameraControl::UpdateDragPan()
 {
+	if (ActorHasTag(FName(TEXT("BlockCameraDragPan"))))
+	{
+		bIsDragPanning = false;
+		return true;
+	}
+
 	if (!bIsDragPanning)
 	{
 		return false;
