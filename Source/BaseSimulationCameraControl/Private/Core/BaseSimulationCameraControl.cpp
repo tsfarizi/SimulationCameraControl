@@ -101,15 +101,26 @@ void ABaseSimulationCameraControl::Tick(float DeltaTime)
 
 	UpdateDragPan();
 
+	const bool bZoomTweenWasActive = bZoomTweenActive;
+
 	if (bSmoothZoom)
 	{
 		const float CurrentArmLength = SpringArm->TargetArmLength;
 		const float NewArmLength = FMath::FInterpTo(CurrentArmLength, TargetArmLength, DeltaTime, ZoomInterpSpeed);
-		SpringArm->TargetArmLength = FMath::Clamp(NewArmLength, MinArmLength, MaxArmLength);
+		if (FMath::IsNearlyEqual(NewArmLength, TargetArmLength, KINDA_SMALL_NUMBER))
+		{
+			SpringArm->TargetArmLength = FMath::Clamp(TargetArmLength, MinArmLength, MaxArmLength);
+			bZoomTweenActive = false;
+		}
+		else
+		{
+			SpringArm->TargetArmLength = FMath::Clamp(NewArmLength, MinArmLength, MaxArmLength);
+		}
 	}
 	else
 	{
 		SpringArm->TargetArmLength = FMath::Clamp(TargetArmLength, MinArmLength, MaxArmLength);
+		bZoomTweenActive = false;
 	}
 
 	if (bSmoothOrbit)
@@ -128,9 +139,23 @@ void ABaseSimulationCameraControl::Tick(float DeltaTime)
 		SpringArm->SetRelativeRotation(ClampedRotation);
 	}
 
-	if (bSmoothPan)
+	const FVector CurrentLocation = GetActorLocation();
+	if (bZoomTweenWasActive && bSmoothZoom)
 	{
-		const FVector CurrentLocation = GetActorLocation();
+		// Anchor translation must converge with the arm length so the camera
+		// travels along the cursor ray instead of snapping sideways first.
+		FVector NewLocation = FMath::VInterpTo(CurrentLocation, TargetActorLocation, DeltaTime, ZoomInterpSpeed);
+		NewLocation.Z = CurrentLocation.Z;
+		SetActorLocation(NewLocation);
+	}
+	else if (bZoomTweenWasActive)
+	{
+		FVector NewLocation = TargetActorLocation;
+		NewLocation.Z = CurrentLocation.Z;
+		SetActorLocation(NewLocation);
+	}
+	else if (bSmoothPan)
+	{
 		FVector NewLocation = FMath::VInterpTo(CurrentLocation, TargetActorLocation, DeltaTime, PanInterpSpeed);
 		NewLocation.Z = CurrentLocation.Z;
 		SetActorLocation(NewLocation);
@@ -143,12 +168,12 @@ void ABaseSimulationCameraControl::Tick(float DeltaTime)
 	else
 	{
 		FVector NewLocation = TargetActorLocation;
-		NewLocation.Z = GetActorLocation().Z;
+		NewLocation.Z = CurrentLocation.Z;
 		SetActorLocation(NewLocation);
 
 		if (bHasCachedFocus)
 		{
-			LastValidHitLocation += (NewLocation - GetActorLocation());
+			LastValidHitLocation += (NewLocation - CurrentLocation);
 		}
 	}
 

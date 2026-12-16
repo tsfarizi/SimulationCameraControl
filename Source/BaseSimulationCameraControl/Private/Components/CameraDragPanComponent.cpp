@@ -8,7 +8,7 @@ TArray<FCameraInputActionSpec> UCameraDragPanComponent::GetActionSpecs_Implement
 	FCameraInputActionSpec DragModifier;
 	DragModifier.ActionName = FName(TEXT("IA_Drag_Modifier"));
 	DragModifier.ValueType = EInputActionValueType::Boolean;
-	DragModifier.DefaultKeys.Add({ EKeys::LeftMouseButton, FName(TEXT("X")), false });
+	DragModifier.DefaultKeys.Add({ EKeys::MiddleMouseButton, FName(TEXT("X")), false });
 	Specs.Add(DragModifier);
 
 	FCameraInputActionSpec DragPan;

@@ -154,4 +154,6 @@ private:
 	FRotator TargetRelativeRotation = FRotator(-60.0f, 0.0f, 0.0f);
 	FVector TargetActorLocation = FVector::ZeroVector;
 	bool bTargetsInitialized = false;
+	/** True while a zoom step's arm-length and anchor translation are still converging. */
+	bool bZoomTweenActive = false;
 };

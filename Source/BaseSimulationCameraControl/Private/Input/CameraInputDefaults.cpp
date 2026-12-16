@@ -42,7 +42,7 @@ namespace CameraInputDefaults
 		});
 
 		Make(FName(TEXT("IA_Pan_Modifier")), EInputActionValueType::Boolean, {
-			FCameraInputKeySpec{ EKeys::LeftMouseButton, FName(TEXT("X")), false }
+			FCameraInputKeySpec{ EKeys::MiddleMouseButton, FName(TEXT("X")), false }
 		});
 
 		return Specs;

@@ -11,8 +11,8 @@ using SimulationCameraControl::Private::KINDA_SMALL_NUMBER_CM;
 void ABaseSimulationCameraControl::Zoom(float AxisValue)
 {
 	const float CurrentArm = SpringArm ? SpringArm->TargetArmLength : -1.0f;
-	UE_LOG(LogSimulationCameraControl, Verbose, TEXT("Zoom: Axis=%.3f Arm=%.2f Input=%s"),
-		AxisValue, CurrentArm, bInputEnabled ? TEXT("true") : TEXT("false"));
+	UE_LOG(LogSimulationCameraControl, Verbose, TEXT("Zoom: Axis=%.3f Arm=%.2f TargetArm=%.2f Input=%s"),
+		AxisValue, CurrentArm, TargetArmLength, bInputEnabled ? TEXT("true") : TEXT("false"));
 
 	if (!bInputEnabled || !SpringArm || FMath::IsNearlyZero(AxisValue, KINDA_SMALL_NUMBER_CM))
 	{
@@ -24,7 +24,13 @@ void ABaseSimulationCameraControl::Zoom(float AxisValue)
 	}
 
 	const float Direction = bInvertZoom ? -AxisValue : AxisValue;
-	const float DesiredArmLength = SpringArm->TargetArmLength - Direction * ZoomStep;
+	// Accumulate from the pending target, not the smoothed arm length, so
+	// multiple wheel notches during one interpolation still sum correctly.
+	const float DesiredArmLength = FMath::Clamp(TargetArmLength - Direction * ZoomStep, MinArmLength, MaxArmLength);
+	if (FMath::IsNearlyEqual(DesiredArmLength, TargetArmLength, KINDA_SMALL_NUMBER_CM))
+	{
+		return;
+	}
 
 	const FVector FocusPoint = GetStableFocusPoint();
 	ApplyZoom(DesiredArmLength, FocusPoint);
@@ -187,7 +193,9 @@ void ABaseSimulationCameraControl::Pan(FVector2D AxisValue)
 		return;
 	}
 
-	const FVector NewLocation = CurrentLocation + Movement;
+	// Accumulate on the target so pan input does not discard in-flight zoom
+	// anchor translation (or pending smooth-pan interpolation).
+	const FVector NewLocation = TargetActorLocation + Movement;
 	if (!IsVectorFinite(NewLocation))
 	{
 		UE_LOG(LogSimulationCameraControl, Warning, TEXT("Pan aborted: computed non-finite location."));
@@ -239,7 +247,12 @@ void ABaseSimulationCameraControl::ApplyZoom(float DesiredArmLength, const FVect
 
 	if (FMath::IsNearlyZero(ArmDelta, KINDA_SMALL_NUMBER_CM))
 	{
+		// Reversing a step can land exactly on the currently displayed arm
+		// length; cancel the previous anchor destination instead of leaving
+		// a stale pan target behind.
 		TargetArmLength = ClampedArm;
+		TargetActorLocation = PawnLocation;
+		bZoomTweenActive = false;
 		return;
 	}
 
@@ -270,6 +283,7 @@ void ABaseSimulationCameraControl::ApplyZoom(float DesiredArmLength, const FVect
 	// Update target values for smooth interpolation in Tick
 	TargetArmLength = ClampedArm;
 	TargetActorLocation = NewPawnLocation;
+	bZoomTweenActive = true;
 
 	LastValidHitLocation = FocusPoint;
 	bHasCachedFocus = true;

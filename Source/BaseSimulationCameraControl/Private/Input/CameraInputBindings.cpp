@@ -172,10 +172,10 @@ void UCameraInputBindings::PopulateDefaultActions()
 		}
 	});
 
-	// IA_Pan_Modifier: left mouse button (bool). Gates left-click drag panning.
+	// IA_Pan_Modifier: middle mouse button (bool). Gates middle-click drag panning.
 	Actions.Add({
 		FName(TEXT("IA_Pan_Modifier")),
 		EInputActionValueType::Boolean,
-		{ { EKeys::LeftMouseButton, FName(TEXT("X")), false } }
+		{ { EKeys::MiddleMouseButton, FName(TEXT("X")), false } }
 	});
 }
